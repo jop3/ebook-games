@@ -6,8 +6,13 @@ name: Build .app binaries
 # feature-branch commit:
 #   • push to main/master        (keeps fresh .app artifacts on main)
 #   • publish a GitHub Release    (Releases → Draft a new release → Publish)
-#   • push a version tag  v*      (git tag v1.0.0 && git push origin v1.0.0)
 #   • click "Run workflow"        (workflow_dispatch)
+#
+# Note: there is deliberately no `push: tags: v*` trigger. Publishing a release
+# on a tag through the GitHub UI fires BOTH the tag push and `release:published`
+# for the same SHA, double-building every game. The `release` trigger owns
+# release builds (it's the one that attaches assets); tag pushes added nothing
+# a release publish doesn't already cover.
 #
 # The module list is discovered automatically (any top-level dir with a go.mod),
 # so new games are covered with no edit here. Each module builds as its own
@@ -20,8 +25,6 @@ name: Build .app binaries
 on:
   push:
     branches: [main, master]
-    tags:
-      - 'v*'
   release:
     types: [published]
   workflow_dispatch:
